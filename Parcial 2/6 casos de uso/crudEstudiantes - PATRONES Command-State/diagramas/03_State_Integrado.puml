@@ -1,0 +1,52 @@
+@startuml
+title State integrado en el CRUD de estudiantes
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+
+package "Logica" {
+  class ControlEstudiante {
+    +actualizarEstudiante(id: String, apellidos: String, nombres: String, email: String, notaP1: BigDecimal, notaP2: BigDecimal, notaP3: BigDecimal): String
+    +cambiarEstado(id: String, opcion: int): String
+  }
+}
+
+package "Modelo" {
+  class Estudiante {
+    -id: String
+    -apellidos: String
+    -nombres: String
+    -email: String
+    -notaP1: BigDecimal
+    -notaP2: BigDecimal
+    -notaP3: BigDecimal
+    -promedio: BigDecimal
+    -estado: EstadoEstudiante
+    +actualizar(apellidos: String, nombres: String, email: String, notaP1: BigDecimal, notaP2: BigDecimal, notaP3: BigDecimal): String
+    +getResultado(): String
+    +cambiarEstado(estado: EstadoEstudiante): void
+    +nombreEstado(): String
+  }
+  interface EstadoEstudiante {
+    +actualizar(estudiante: Estudiante, apellidos: String, nombres: String, email: String, notaP1: BigDecimal, notaP2: BigDecimal, notaP3: BigDecimal): String
+    +nombre(): String
+  }
+  class EstadoActivo {
+    +actualizar(...): String
+    +nombre(): String
+  }
+  class EstadoInactivo {
+    +actualizar(...): String
+    +nombre(): String
+  }
+}
+
+ControlEstudiante --> Estudiante : solicita cambio / actualizacion
+Estudiante o--> EstadoEstudiante : estado actual
+EstadoActivo ..|> EstadoEstudiante
+EstadoInactivo ..|> EstadoEstudiante
+ControlEstudiante ..> EstadoActivo : selecciona
+ControlEstudiante ..> EstadoInactivo : selecciona
+@enduml

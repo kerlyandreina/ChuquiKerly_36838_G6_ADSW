@@ -1,0 +1,59 @@
+@startuml
+title Command integrado en el CRUD de estudiantes
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+
+package "Presentacion" {
+  class VentanaCrudEstudiantes <<Cliente>> {
+    -InvocadorComandos invocador
+    +cargarDatosEjemplo(): void
+    +mostrarReporteReprobados(): void
+    +mostrarReporteGeneral(): void
+  }
+}
+
+package "Comandos" {
+  interface Comando <<Command>> {
+    +ejecutar(): String
+  }
+  class InvocadorComandos <<Invoker>> {
+    -Comando comando
+    +establecerComando(comando: Comando): void
+    +ejecutarComando(): String
+  }
+  class ComandoCargarEjemplos <<Concrete Command>>
+  class ComandoReporteReprobados <<Concrete Command>>
+  class ComandoReporteCalificaciones <<Concrete Command>>
+}
+
+package "Logica" {
+  interface MediadorCrud <<Mediator>> {
+    +cargarEstudiantesEjemplo(): String
+    +generarReporteReprobados(): String
+    +generarReporteCalificaciones(): String
+  }
+  class MediadorCrudEstudiantes
+  class ControlEstudiante <<Receiver>> {
+    +cargarEstudiantesEjemplo(): String
+    +generarReporteReprobados(): String
+    +generarReporteCalificaciones(): String
+  }
+}
+
+VentanaCrudEstudiantes --> InvocadorComandos : asigna y ejecuta
+VentanaCrudEstudiantes ..> ComandoCargarEjemplos : crea
+VentanaCrudEstudiantes ..> ComandoReporteReprobados : crea
+VentanaCrudEstudiantes ..> ComandoReporteCalificaciones : crea
+InvocadorComandos --> Comando : ejecuta
+ComandoCargarEjemplos ..|> Comando
+ComandoReporteReprobados ..|> Comando
+ComandoReporteCalificaciones ..|> Comando
+ComandoCargarEjemplos --> MediadorCrud
+ComandoReporteReprobados --> MediadorCrud
+ComandoReporteCalificaciones --> MediadorCrud
+MediadorCrudEstudiantes ..|> MediadorCrud
+MediadorCrudEstudiantes --> ControlEstudiante : delega
+@enduml
