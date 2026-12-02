@@ -1,0 +1,44 @@
+@startuml
+title Observer integrado en el CRUD de estudiantes
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+
+package "Logica" {
+  interface ObservadorEstudiantes {
+    +estudiantesActualizados(): void
+  }
+  class ControlEstudiante {
+    -observadores: List<ObservadorEstudiantes>
+    +suscribir(observador: ObservadorEstudiantes): void
+    +desuscribir(observador: ObservadorEstudiantes): void
+    -notificar(): void
+    +agregar(e: Estudiante): void
+    +actualizar(e: Estudiante): void
+    +eliminar(id: String): void
+    +listar(): List<Estudiante>
+  }
+}
+package "Presentacion" {
+  class VentanaCrudEstudiantes {
+    +estudiantesActualizados(): void
+  }
+}
+package "Modelo" {
+  class Estudiante
+}
+VentanaCrudEstudiantes ..|> ObservadorEstudiantes
+ControlEstudiante o--> "0..*" ObservadorEstudiantes : notifica
+VentanaCrudEstudiantes --> ControlEstudiante : se suscribe y consulta
+ControlEstudiante --> "0..*" Estudiante : administra
+note bottom of ControlEstudiante
+  Tras agregar, actualizar o eliminar,
+  notifica a los observadores.
+end note
+note bottom of VentanaCrudEstudiantes
+  Al recibir el aviso consulta
+  los registros y actualiza la tabla.
+end note
+@enduml

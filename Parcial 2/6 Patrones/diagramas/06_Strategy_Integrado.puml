@@ -1,0 +1,47 @@
+@startuml
+title Strategy integrado en el CRUD de estudiantes
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+
+package "Logica" {
+  interface EstrategiaReporte {
+    +incluir(estudiante: Estudiante): boolean
+  }
+  class ReporteAprobados {
+    +incluir(estudiante: Estudiante): boolean
+  }
+  class ReporteNoAprobados {
+    +incluir(estudiante: Estudiante): boolean
+  }
+  class ControlEstudiante {
+    +reporte(estrategia: EstrategiaReporte): List<Estudiante>
+  }
+}
+package "Presentacion" {
+  class VentanaCrudEstudiantes {
+    -mostrarReporte(titulo: String, estrategia: EstrategiaReporte): void
+  }
+}
+package "Modelo" {
+  class Estudiante {
+    +getPromedio(): BigDecimal
+    +getResultado(): String
+  }
+}
+ReporteAprobados ..|> EstrategiaReporte
+ReporteNoAprobados ..|> EstrategiaReporte
+VentanaCrudEstudiantes ..> ReporteAprobados : selecciona
+VentanaCrudEstudiantes ..> ReporteNoAprobados : selecciona
+VentanaCrudEstudiantes --> ControlEstudiante : solicita reporte
+ControlEstudiante ..> EstrategiaReporte : aplica incluir()
+EstrategiaReporte ..> Estudiante
+ReporteAprobados ..> Estudiante : consulta resultado
+ReporteNoAprobados ..> Estudiante : consulta resultado
+note bottom of ControlEstudiante
+  Recibe la estrategia como parametro;
+  no la conserva como atributo.
+end note
+@enduml
