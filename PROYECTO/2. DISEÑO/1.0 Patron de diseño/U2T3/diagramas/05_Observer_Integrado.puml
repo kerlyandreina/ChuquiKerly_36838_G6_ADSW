@@ -1,0 +1,24 @@
+@startuml
+title Observer - cambios en la lista de estudiantes
+left to right direction
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class ControlEstudiante <<Sujeto>> {
+  -observadores: List<ObservadorEstudiantes>
+  +suscribir(observador: ObservadorEstudiantes): void
+  +desuscribir(observador: ObservadorEstudiantes): void
+  -notificar(): void
+  +listar(): List<Estudiante>
+}
+interface ObservadorEstudiantes {
+  +estudiantesActualizados(): void
+}
+class VentanaCrudEstudiantes <<Observador concreto>> {
+  +estudiantesActualizados(): void
+}
+
+ControlEstudiante o--> "0..*" ObservadorEstudiantes : notifica
+VentanaCrudEstudiantes ..|> ObservadorEstudiantes
+VentanaCrudEstudiantes --> ControlEstudiante : se suscribe y consulta
+@enduml

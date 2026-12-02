@@ -1,0 +1,36 @@
+@startuml
+title Command - acciones y reportes
+left to right direction
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class VentanaCrudEstudiantes <<Cliente>>
+class InvocadorComandos <<Invocador>> {
+  -comando: Comando
+  +establecerComando(comando: Comando): void
+  +ejecutarComando(): String
+}
+interface Comando {
+  +ejecutar(): String
+}
+class ComandoCargarEjemplos <<Comando concreto>>
+class ComandoReporteReprobados <<Comando concreto>>
+class ComandoReporteCalificaciones <<Comando concreto>>
+class ControlEstudiante <<Receptor>> {
+  +cargarEstudiantesEjemplo(): String
+  +generarReporteReprobados(): String
+  +generarReporteCalificaciones(): String
+}
+
+VentanaCrudEstudiantes --> InvocadorComandos : asigna y ejecuta
+VentanaCrudEstudiantes ..> ComandoCargarEjemplos : crea
+VentanaCrudEstudiantes ..> ComandoReporteReprobados : crea
+VentanaCrudEstudiantes ..> ComandoReporteCalificaciones : crea
+InvocadorComandos --> Comando : ejecuta
+ComandoCargarEjemplos ..|> Comando
+ComandoReporteReprobados ..|> Comando
+ComandoReporteCalificaciones ..|> Comando
+ComandoCargarEjemplos --> ControlEstudiante : solicita carga
+ComandoReporteReprobados --> ControlEstudiante : solicita reporte
+ComandoReporteCalificaciones --> ControlEstudiante : solicita reporte
+@enduml

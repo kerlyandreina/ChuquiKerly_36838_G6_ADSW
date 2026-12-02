@@ -1,0 +1,33 @@
+@startuml
+title Strategy - seleccion de reportes
+left to right direction
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class VentanaCrudEstudiantes <<Cliente>>
+class ControlEstudiante <<Contexto>> {
+  +reporte(estrategia: EstrategiaReporte): List<Estudiante>
+}
+interface EstrategiaReporte {
+  +incluir(estudiante: Estudiante): boolean
+}
+class ReporteAprobados <<Estrategia concreta>> {
+  +incluir(estudiante: Estudiante): boolean
+}
+class ReporteNoAprobados <<Estrategia concreta>> {
+  +incluir(estudiante: Estudiante): boolean
+}
+class Estudiante {
+  +getResultado(): String
+}
+
+VentanaCrudEstudiantes ..> ReporteAprobados : selecciona
+VentanaCrudEstudiantes ..> ReporteNoAprobados : selecciona
+VentanaCrudEstudiantes --> ControlEstudiante : solicita reporte
+ControlEstudiante ..> EstrategiaReporte : aplica criterio recibido
+ReporteAprobados ..|> EstrategiaReporte
+ReporteNoAprobados ..|> EstrategiaReporte
+EstrategiaReporte ..> Estudiante : recibe
+ReporteAprobados ..> Estudiante : consulta resultado
+ReporteNoAprobados ..> Estudiante : consulta resultado
+@enduml
