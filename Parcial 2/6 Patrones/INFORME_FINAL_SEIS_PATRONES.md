@@ -12,7 +12,7 @@ Las aplicaciones están implementadas en Java con Swing y Maven. Utilizan tres p
 
 **Objetivos específicos:**
 
-- Identificar los participantes y las responsabilidades de Iterator, Mediator, State, Command, Observer y Strategy.
+- Identificar los participantes y las responsabilidades de Iterator, Moderator, State, Command, Observer y Strategy.
 - Relacionar cada patrón con las clases y acciones concretas del sistema.
 - Comparar las decisiones de diseño y las funciones de las tres versiones.
 - Documentar los diagramas de clases y las reglas académicas para apoyar la elaboración y exposición del informe.
@@ -21,17 +21,17 @@ Las aplicaciones están implementadas en Java con Swing y Maven. Utilizan tres p
 
 | Proyecto | Patrones presentes en el código | Funcionalidad destacada |
 |---|---|---|
-| `crudEstudiantes - INTERATOR-MODERATOR` | Iterator y Mediator | Gestión de estudiantes y recorrido de la colección mediante un iterador. |
-| `crudEstudiantes - COMMAND-STATE` | Iterator, Mediator, State y Command | Además del CRUD académico, controla la edición por estado y genera reportes mediante comandos. |
+| `crudEstudiantes - INTERATOR-MODERATOR` | Iterator y Moderator | Gestión de estudiantes y recorrido de la colección mediante un iterador. |
+| `crudEstudiantes - COMMAND-STATE` | Command y State | Además del CRUD académico, controla la edición por estado y genera reportes mediante comandos. |
 | `crudEstudiantes - OBSERVER-STRATEGY` | Observer y Strategy | Actualiza la tabla mediante notificaciones y selecciona el filtro de los reportes mediante estrategias. |
 
-Las versiones son proyectos separados: los seis patrones están distribuidos entre ellos. En particular, la versión Command-State conserva también Iterator y Mediator; la versión Observer-Strategy no los incorpora como patrones propios.
+Las versiones son proyectos separados: Iterator y Moderator corresponden al primero, Command y State al segundo, y Observer y Strategy al tercero.
 
 ## 4. Funcionalidad y reglas académicas
 
 Los proyectos gestionan registros de estudiantes con identificador, apellidos, nombres, correo y tres notas. Las notas deben estar entre 0 y 20. El promedio se calcula con `(P1 + P2 + P3) / 3`, se redondea a dos decimales y no se introduce manualmente. El resultado es **Aprobado** cuando el promedio redondeado es mayor o igual a 14.00; en caso contrario, es **No aprobado**. Por ejemplo, las notas 14, 14 y 14 producen 14.00 y aprobación; 12, 13 y 14 producen 13.00 y no aprobación.
 
-Las validaciones exactas no son idénticas entre versiones. En Iterator-Mediator el ID debe comenzar con L mayúscula y tener ocho dígitos; en Command-State es alfanumérico y se normaliza a mayúsculas; en Observer-Strategy es texto obligatorio y único, con distinción entre mayúsculas y minúsculas. En esta última, el correo se valida con usuario y dominio separados por `@`; las otras versiones requieren una extensión de dominio. Es importante ejecutar cada proyecto por separado al mostrar estas diferencias.
+Las validaciones exactas no son idénticas entre versiones. En Iterator-Moderator el ID debe comenzar con L mayúscula y tener ocho dígitos; en Command-State es alfanumérico y se normaliza a mayúsculas; en Observer-Strategy es texto obligatorio y único, con distinción entre mayúsculas y minúsculas. En esta última, el correo se valida con usuario y dominio separados por `@`; las otras versiones requieren una extensión de dominio. Es importante ejecutar cada proyecto por separado al mostrar estas diferencias.
 
 La versión Command-State muestra un reporte de no aprobados y uno general; Observer-Strategy ofrece reportes separados de aprobados y no aprobados y permite exportarlos a CSV. Exportar un reporte no convierte los registros en datos persistentes: la lista en memoria se pierde al cerrar.
 
@@ -39,7 +39,7 @@ La versión Command-State muestra un reporte de no aprobados y uno general; Obse
 
 **Definición.** Iterator proporciona una manera de recorrer los elementos de una colección sin que el cliente tenga que conocer cómo se almacenan internamente.
 
-**Aplicación.** En las versiones Iterator-Mediator y Command-State, `ControlEstudiante` conserva los estudiantes en un mapa y crea un `IteradorEstudiante`. El contrato `Iterador` ofrece `haySiguiente()` y `siguiente()`. La ventana pide el iterador a través del mediador y lo utiliza para llenar la tabla. El iterador trabaja sobre una copia de la colección obtenida al crearlo.
+**Aplicación.** En la versión Iterator-Moderator, `ControlEstudiante` conserva los estudiantes en un mapa y crea un `IteradorEstudiante`. El contrato `Iterador` ofrece `haySiguiente()` y `siguiente()`. La ventana pide el iterador a través del moderador y lo utiliza para llenar la tabla. El iterador trabaja sobre una copia de la colección obtenida al crearlo.
 
 **Participantes:** `Iterador` (contrato), `IteradorEstudiante` (recorrido concreto), `ControlEstudiante` (creación del recorrido) y `VentanaCrudEstudiantes` (cliente).
 
@@ -47,19 +47,19 @@ La versión Command-State muestra un reporte de no aprobados y uno general; Obse
 
 **Diagrama:** [01_Iterator_Integrado.puml](diagramas/01_Iterator_Integrado.puml).
 
-## 6. Patrón Mediator
+## 6. Patrón Moderator
 
-**Definición.** Mediator centraliza la comunicación entre componentes para reducir sus dependencias directas.
+**Aplicación en este proyecto.** Se llama Moderator al componente que centraliza las solicitudes entre la interfaz y el controlador. La descripción y el diagrama siguientes reflejan las clases existentes y sus responsabilidades; el nombre se usa como convención de este trabajo.
 
-**Aplicación.** En Iterator-Mediator y Command-State, la ventana utiliza el contrato `MediadorCrud`. La implementación `MediadorCrudEstudiantes` recibe las solicitudes y las delega a `ControlEstudiante`. En Command-State también canaliza las solicitudes de los comandos.
+**Aplicación.** En Iterator-Moderator, la ventana utiliza el contrato `ModeradorCrud`. La implementación `ModeradorCrudEstudiantes` recibe las solicitudes y las delega a `ControlEstudiante`.
 
-**Participantes:** `MediadorCrud` (contrato), `MediadorCrudEstudiantes` (mediador concreto), `VentanaCrudEstudiantes` y, en la segunda versión, los comandos (clientes), y `ControlEstudiante` (lógica delegada).
+**Participantes:** `ModeradorCrud` (contrato), `ModeradorCrudEstudiantes` (moderador concreto), `VentanaCrudEstudiantes` (cliente) y `ControlEstudiante` (lógica delegada).
 
-**Ejemplo.** Al registrar, la ventana envía los datos al mediador; este llama al controlador, que valida y almacena el estudiante. La ventana no accede directamente al mapa.
+**Ejemplo.** Al registrar, la ventana envía los datos al moderador; este llama al controlador, que valida y almacena el estudiante. La ventana no accede directamente al mapa.
 
-**Ventaja y límite.** Se centraliza la comunicación, aunque el mediador puede crecer si se concentran demasiadas responsabilidades en él.
+**Ventaja y límite.** Se centraliza la comunicación, aunque el moderador puede crecer si se concentran demasiadas responsabilidades en él.
 
-**Diagrama:** [02_Mediator_Integrado.puml](diagramas/02_Mediator_Integrado.puml).
+**Diagrama:** [02_Moderator_Integrado.puml](diagramas/02_Moderator_Integrado.puml).
 
 ## 7. Patrón State
 
@@ -79,9 +79,9 @@ La versión Command-State muestra un reporte de no aprobados y uno general; Obse
 
 **Definición.** Command representa una solicitud como un objeto, separando el componente que pide una acción de los objetos que intervienen al ejecutarla.
 
-**Aplicación.** En Command-State, `Comando` define `ejecutar()`. `ComandoCargarEjemplos`, `ComandoReporteReprobados` y `ComandoReporteCalificaciones` encapsulan las solicitudes. `InvocadorComandos` ejecuta el comando asignado; este usa el mediador para llegar al controlador, que realiza la operación.
+**Aplicación.** En Command-State, `Comando` define `ejecutar()`. `ComandoCargarEjemplos`, `ComandoReporteReprobados` y `ComandoReporteCalificaciones` encapsulan las solicitudes. `InvocadorComandos` ejecuta el comando asignado; este llama directamente al controlador, que realiza la operación.
 
-**Participantes:** `Comando` (contrato), comandos concretos, `InvocadorComandos` (invocador), `VentanaCrudEstudiantes` (cliente), `MediadorCrud` (intermediario) y `ControlEstudiante` (receptor de la operación).
+**Participantes:** `Comando` (contrato), comandos concretos, `InvocadorComandos` (invocador), `VentanaCrudEstudiantes` (cliente) y `ControlEstudiante` (receptor de la operación).
 
 **Ejemplo.** Al pulsar el botón del reporte de no aprobados, la ventana asigna el comando correspondiente al invocador; este llama a `ejecutar()` y el controlador genera el texto del reporte.
 
@@ -122,7 +122,7 @@ La versión Command-State muestra un reporte de no aprobados y uno general; Obse
 | Patrón | Pregunta que resuelve en este trabajo | Ejemplo |
 |---|---|---|
 | Iterator | ¿Cómo recorrer los estudiantes sin exponer el mapa? | La ventana usa `haySiguiente()` y `siguiente()`. |
-| Mediator | ¿Cómo canalizar solicitudes de la interfaz? | El mediador delega el registro al controlador. |
+| Moderator | ¿Cómo canalizar solicitudes de la interfaz? | El moderador delega el registro al controlador. |
 | State | ¿Cómo cambia la edición según el estado? | Un estudiante inactivo no puede actualizarse. |
 | Command | ¿Cómo representar una acción solicitada? | Un comando solicita el reporte de no aprobados. |
 | Observer | ¿Cómo enterarse de que cambió la lista? | El controlador avisa a la ventana. |
@@ -140,11 +140,11 @@ Para una demostración, registrar estudiantes con notas válidas y verificar 14.
 
 ## 13. Conclusiones
 
-Los patrones separan responsabilidades distintas: Iterator organiza el recorrido, Mediator centraliza solicitudes, State controla una variación de comportamiento, Command encapsula acciones, Observer comunica cambios y Strategy intercambia criterios de selección. Su uso se observa en proyectos separados, con distintas decisiones de implementación y funcionalidades. Una mejora futura sería incorporar persistencia y pruebas automatizadas adicionales para las versiones que aún no las incluyan.
+Los patrones separan responsabilidades distintas: Iterator organiza el recorrido, Moderator centraliza solicitudes, State controla una variación de comportamiento, Command encapsula acciones, Observer comunica cambios y Strategy intercambia criterios de selección. Su uso se observa en proyectos separados, con distintas decisiones de implementación y funcionalidades. Una mejora futura sería incorporar persistencia y pruebas automatizadas adicionales para las versiones que aún no las incluyan.
 
 ## 14. Fuentes del trabajo
 
-Los documentos originales conservados junto a este informe son [Informe Iterator y Mediator](Informe_Iterator_Mediator.md), [Informe Command y State](Informe_Command_State.md) e [Informe Observer y Strategy](Informe_Observer_Strategy.md). Para ubicar archivos mencionados en ellos, toma como base la carpeta del proyecto correspondiente. El código fuente y los seis diagramas de `diagramas/` son las fuentes directas de la descripción técnica.
+Los documentos originales conservados junto a este informe son [Informe Iterator y Moderator](Informe_Iterator_Moderator.md), [Informe Command y State](Informe_Command_State.md) e [Informe Observer y Strategy](Informe_Observer_Strategy.md). Para ubicar archivos mencionados en ellos, toma como base la carpeta del proyecto correspondiente. El código fuente y los seis diagramas de `diagramas/` son las fuentes directas de la descripción técnica.
 
 ## 15. Código PlantUML de los seis diagramas
 
@@ -154,112 +154,61 @@ Los siguientes bloques reproducen los archivos `.puml` de la carpeta `diagramas/
 
 ```plantuml
 @startuml
-title Iterator en el registro de notas
+title Iterator - recorrido de estudiantes
 left to right direction
-skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 
-package "Presentación" {
-  class VentanaCrudEstudiantes {
-    -refrescarTabla(): void
-  }
+class VentanaCrudEstudiantes <<Cliente>>
+class ControlEstudiante <<Coleccion>> {
+  +crearIterador(): Iterador
 }
-
-package "Lógica" {
-  interface MediadorCrud {
-    +crearIterador(): Iterador
-  }
-  class MediadorCrudEstudiantes
-  class ControlEstudiante {
-    -estudiantes: Map<String, Estudiante>
-    +crearIterador(): Iterador
-  }
-  interface Iterador {
-    +haySiguiente(): boolean
-    +siguiente(): Estudiante
-  }
-  class IteradorEstudiante {
-    -estudiantes: List<Estudiante>
-    -posicion: int
-  }
+interface Iterador {
+  +haySiguiente(): boolean
+  +siguiente(): Estudiante
 }
-
-package "Modelo" {
-  class Estudiante {
-    -id: String
-    -apellidos: String
-    -nombres: String
-    -email: String
-    -notaP1: double
-    -notaP2: double
-    -notaP3: double
-    -promedio: BigDecimal
-    -resultado: String
-  }
+class IteradorEstudiante <<Iterador concreto>> {
+  -estudiantes: List<Estudiante>
+  -posicion: int
+  +haySiguiente(): boolean
+  +siguiente(): Estudiante
 }
+class Estudiante <<Elemento>>
 
-VentanaCrudEstudiantes ..> MediadorCrud : solicita iterador
-MediadorCrudEstudiantes ..|> MediadorCrud
-MediadorCrudEstudiantes --> ControlEstudiante : delega
+VentanaCrudEstudiantes ..> Iterador : recorre
 ControlEstudiante ..> IteradorEstudiante : crea
 IteradorEstudiante ..|> Iterador
-IteradorEstudiante --> Estudiante : entrega uno a uno
+IteradorEstudiante --> "0..*" Estudiante : recorre
 @enduml
 
 ```
 
-### 02_Mediator_Integrado
+### 02_Moderator_Integrado
 
 ```plantuml
 @startuml
-title Mediator en el registro de notas
+title Moderator - solicitudes del CRUD
 left to right direction
-skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 
-package "Presentación" {
-  class VentanaCrudEstudiantes {
-    -registrarEstudiante(): void
-    -actualizarEstudiante(): void
-    -eliminarEstudiante(): void
-  }
+class VentanaCrudEstudiantes <<Cliente>>
+interface ModeradorCrud {
+  +agregarEstudiante(...): String
+  +actualizarEstudiante(...): String
+  +eliminarEstudiante(id: String): String
 }
-
-package "Lógica" {
-  interface MediadorCrud {
-    +agregarEstudiante(id: String, apellidos: String, nombres: String, email: String, notaP1: double, notaP2: double, notaP3: double): String
-    +actualizarEstudiante(id: String, apellidos: String, nombres: String, email: String, notaP1: double, notaP2: double, notaP3: double): String
-    +eliminarEstudiante(id: String): String
-    +crearIterador(): Iterador
-  }
-  class MediadorCrudEstudiantes {
-    -control: ControlEstudiante
-  }
-  class ControlEstudiante {
-    -estudiantes: Map<String, Estudiante>
-  }
+class ModeradorCrudEstudiantes <<Moderator>> {
+  -control: ControlEstudiante
+  +agregarEstudiante(...): String
+  +actualizarEstudiante(...): String
+  +eliminarEstudiante(id: String): String
 }
+class ControlEstudiante <<Controlador>>
 
-package "Modelo" {
-  class Estudiante {
-    -id: String
-    -apellidos: String
-    -nombres: String
-    -email: String
-    -notaP1: double
-    -notaP2: double
-    -notaP3: double
-    -promedio: BigDecimal
-    -resultado: String
-  }
-}
-
-VentanaCrudEstudiantes ..> MediadorCrud : envía solicitudes
-MediadorCrudEstudiantes ..|> MediadorCrud
-MediadorCrudEstudiantes --> ControlEstudiante : delega operaciones
-ControlEstudiante *--> Estudiante : administra
+VentanaCrudEstudiantes --> ModeradorCrud : solicita operaciones
+ModeradorCrudEstudiantes ..|> ModeradorCrud
+ModeradorCrudEstudiantes --> ControlEstudiante : delega operaciones
 @enduml
 
 ```
@@ -268,56 +217,39 @@ ControlEstudiante *--> Estudiante : administra
 
 ```plantuml
 @startuml
-title State integrado en el CRUD de estudiantes
+title State - estado del estudiante
 left to right direction
-skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-skinparam defaultFontName Arial
 
-package "Logica" {
-  class ControlEstudiante {
-    +actualizarEstudiante(id: String, apellidos: String, nombres: String, email: String, notaP1: BigDecimal, notaP2: BigDecimal, notaP3: BigDecimal): String
-    +cambiarEstado(id: String, opcion: int): String
-  }
+class ControlEstudiante <<Cliente>> {
+  +cambiarEstado(id: String, opcion: int): String
+}
+class Estudiante <<Contexto>> {
+  -estado: EstadoEstudiante
+  +actualizar(...): String
+  +cambiarEstado(estado: EstadoEstudiante): void
+  +nombreEstado(): String
+}
+interface EstadoEstudiante {
+  +actualizar(...): String
+  +nombre(): String
+}
+class EstadoActivo <<Estado concreto>> {
+  +actualizar(...): String
+  +nombre(): String
+}
+class EstadoInactivo <<Estado concreto>> {
+  +actualizar(...): String
+  +nombre(): String
 }
 
-package "Modelo" {
-  class Estudiante {
-    -id: String
-    -apellidos: String
-    -nombres: String
-    -email: String
-    -notaP1: BigDecimal
-    -notaP2: BigDecimal
-    -notaP3: BigDecimal
-    -promedio: BigDecimal
-    -estado: EstadoEstudiante
-    +actualizar(apellidos: String, nombres: String, email: String, notaP1: BigDecimal, notaP2: BigDecimal, notaP3: BigDecimal): String
-    +getResultado(): String
-    +cambiarEstado(estado: EstadoEstudiante): void
-    +nombreEstado(): String
-  }
-  interface EstadoEstudiante {
-    +actualizar(estudiante: Estudiante, apellidos: String, nombres: String, email: String, notaP1: BigDecimal, notaP2: BigDecimal, notaP3: BigDecimal): String
-    +nombre(): String
-  }
-  class EstadoActivo {
-    +actualizar(...): String
-    +nombre(): String
-  }
-  class EstadoInactivo {
-    +actualizar(...): String
-    +nombre(): String
-  }
-}
-
-ControlEstudiante --> Estudiante : solicita cambio / actualizacion
-Estudiante o--> EstadoEstudiante : estado actual
-EstadoActivo ..|> EstadoEstudiante
-EstadoInactivo ..|> EstadoEstudiante
+ControlEstudiante --> Estudiante : cambia estado
 ControlEstudiante ..> EstadoActivo : selecciona
 ControlEstudiante ..> EstadoInactivo : selecciona
+Estudiante o--> EstadoEstudiante : delega actualizacion
+EstadoActivo ..|> EstadoEstudiante
+EstadoInactivo ..|> EstadoEstudiante
 @enduml
 
 ```
@@ -326,48 +258,27 @@ ControlEstudiante ..> EstadoInactivo : selecciona
 
 ```plantuml
 @startuml
-title Command integrado en el CRUD de estudiantes
+title Command - acciones y reportes
 left to right direction
-skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-skinparam defaultFontName Arial
 
-package "Presentacion" {
-  class VentanaCrudEstudiantes <<Cliente>> {
-    -InvocadorComandos invocador
-    +cargarDatosEjemplo(): void
-    +mostrarReporteReprobados(): void
-    +mostrarReporteGeneral(): void
-  }
+class VentanaCrudEstudiantes <<Cliente>>
+class InvocadorComandos <<Invocador>> {
+  -comando: Comando
+  +establecerComando(comando: Comando): void
+  +ejecutarComando(): String
 }
-
-package "Comandos" {
-  interface Comando <<Command>> {
-    +ejecutar(): String
-  }
-  class InvocadorComandos <<Invoker>> {
-    -Comando comando
-    +establecerComando(comando: Comando): void
-    +ejecutarComando(): String
-  }
-  class ComandoCargarEjemplos <<Concrete Command>>
-  class ComandoReporteReprobados <<Concrete Command>>
-  class ComandoReporteCalificaciones <<Concrete Command>>
+interface Comando {
+  +ejecutar(): String
 }
-
-package "Logica" {
-  interface MediadorCrud <<Mediator>> {
-    +cargarEstudiantesEjemplo(): String
-    +generarReporteReprobados(): String
-    +generarReporteCalificaciones(): String
-  }
-  class MediadorCrudEstudiantes
-  class ControlEstudiante <<Receiver>> {
-    +cargarEstudiantesEjemplo(): String
-    +generarReporteReprobados(): String
-    +generarReporteCalificaciones(): String
-  }
+class ComandoCargarEjemplos <<Comando concreto>>
+class ComandoReporteReprobados <<Comando concreto>>
+class ComandoReporteCalificaciones <<Comando concreto>>
+class ControlEstudiante <<Receptor>> {
+  +cargarEstudiantesEjemplo(): String
+  +generarReporteReprobados(): String
+  +generarReporteCalificaciones(): String
 }
 
 VentanaCrudEstudiantes --> InvocadorComandos : asigna y ejecuta
@@ -378,11 +289,9 @@ InvocadorComandos --> Comando : ejecuta
 ComandoCargarEjemplos ..|> Comando
 ComandoReporteReprobados ..|> Comando
 ComandoReporteCalificaciones ..|> Comando
-ComandoCargarEjemplos --> MediadorCrud
-ComandoReporteReprobados --> MediadorCrud
-ComandoReporteCalificaciones --> MediadorCrud
-MediadorCrudEstudiantes ..|> MediadorCrud
-MediadorCrudEstudiantes --> ControlEstudiante : delega
+ComandoCargarEjemplos --> ControlEstudiante : solicita carga
+ComandoReporteReprobados --> ControlEstudiante : solicita reporte
+ComandoReporteCalificaciones --> ControlEstudiante : solicita reporte
 @enduml
 
 ```
@@ -391,48 +300,28 @@ MediadorCrudEstudiantes --> ControlEstudiante : delega
 
 ```plantuml
 @startuml
-title Observer integrado en el CRUD de estudiantes
+title Observer - cambios en la lista de estudiantes
 left to right direction
-skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-skinparam defaultFontName Arial
 
-package "Logica" {
-  interface ObservadorEstudiantes {
-    +estudiantesActualizados(): void
-  }
-  class ControlEstudiante {
-    -observadores: List<ObservadorEstudiantes>
-    +suscribir(observador: ObservadorEstudiantes): void
-    +desuscribir(observador: ObservadorEstudiantes): void
-    -notificar(): void
-    +agregar(e: Estudiante): void
-    +actualizar(e: Estudiante): void
-    +eliminar(id: String): void
-    +listar(): List<Estudiante>
-  }
+class ControlEstudiante <<Sujeto>> {
+  -observadores: List<ObservadorEstudiantes>
+  +suscribir(observador: ObservadorEstudiantes): void
+  +desuscribir(observador: ObservadorEstudiantes): void
+  -notificar(): void
+  +listar(): List<Estudiante>
 }
-package "Presentacion" {
-  class VentanaCrudEstudiantes {
-    +estudiantesActualizados(): void
-  }
+interface ObservadorEstudiantes {
+  +estudiantesActualizados(): void
 }
-package "Modelo" {
-  class Estudiante
+class VentanaCrudEstudiantes <<Observador concreto>> {
+  +estudiantesActualizados(): void
 }
-VentanaCrudEstudiantes ..|> ObservadorEstudiantes
+
 ControlEstudiante o--> "0..*" ObservadorEstudiantes : notifica
+VentanaCrudEstudiantes ..|> ObservadorEstudiantes
 VentanaCrudEstudiantes --> ControlEstudiante : se suscribe y consulta
-ControlEstudiante --> "0..*" Estudiante : administra
-note bottom of ControlEstudiante
-  Tras agregar, actualizar o eliminar,
-  notifica a los observadores.
-end note
-note bottom of VentanaCrudEstudiantes
-  Al recibir el aviso consulta
-  los registros y actualiza la tabla.
-end note
 @enduml
 
 ```
@@ -441,51 +330,37 @@ end note
 
 ```plantuml
 @startuml
-title Strategy integrado en el CRUD de estudiantes
+title Strategy - seleccion de reportes
 left to right direction
-skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-skinparam defaultFontName Arial
 
-package "Logica" {
-  interface EstrategiaReporte {
-    +incluir(estudiante: Estudiante): boolean
-  }
-  class ReporteAprobados {
-    +incluir(estudiante: Estudiante): boolean
-  }
-  class ReporteNoAprobados {
-    +incluir(estudiante: Estudiante): boolean
-  }
-  class ControlEstudiante {
-    +reporte(estrategia: EstrategiaReporte): List<Estudiante>
-  }
+class VentanaCrudEstudiantes <<Cliente>>
+class ControlEstudiante <<Contexto>> {
+  +reporte(estrategia: EstrategiaReporte): List<Estudiante>
 }
-package "Presentacion" {
-  class VentanaCrudEstudiantes {
-    -mostrarReporte(titulo: String, estrategia: EstrategiaReporte): void
-  }
+interface EstrategiaReporte {
+  +incluir(estudiante: Estudiante): boolean
 }
-package "Modelo" {
-  class Estudiante {
-    +getPromedio(): BigDecimal
-    +getResultado(): String
-  }
+class ReporteAprobados <<Estrategia concreta>> {
+  +incluir(estudiante: Estudiante): boolean
 }
-ReporteAprobados ..|> EstrategiaReporte
-ReporteNoAprobados ..|> EstrategiaReporte
+class ReporteNoAprobados <<Estrategia concreta>> {
+  +incluir(estudiante: Estudiante): boolean
+}
+class Estudiante {
+  +getResultado(): String
+}
+
 VentanaCrudEstudiantes ..> ReporteAprobados : selecciona
 VentanaCrudEstudiantes ..> ReporteNoAprobados : selecciona
 VentanaCrudEstudiantes --> ControlEstudiante : solicita reporte
-ControlEstudiante ..> EstrategiaReporte : aplica incluir()
-EstrategiaReporte ..> Estudiante
+ControlEstudiante ..> EstrategiaReporte : aplica criterio recibido
+ReporteAprobados ..|> EstrategiaReporte
+ReporteNoAprobados ..|> EstrategiaReporte
+EstrategiaReporte ..> Estudiante : recibe
 ReporteAprobados ..> Estudiante : consulta resultado
 ReporteNoAprobados ..> Estudiante : consulta resultado
-note bottom of ControlEstudiante
-  Recibe la estrategia como parametro;
-  no la conserva como atributo.
-end note
 @enduml
 
 ```

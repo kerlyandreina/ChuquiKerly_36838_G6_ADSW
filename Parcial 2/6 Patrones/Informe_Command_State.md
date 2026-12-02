@@ -46,41 +46,37 @@ Command representa una operación como un objeto que implementa `ejecutar()`. La
 | `InvocadorComandos` | Invoker | Conserva y ejecuta el comando asignado. |
 | `VentanaCrudEstudiantes` | Cliente | Conecta los botones con comandos y presenta el resultado. |
 | `ControlEstudiante` | Receiver | Carga los datos, valida notas y produce los reportes. |
-| `MediadorCrud` / `MediadorCrudEstudiantes` | Mediator | Comunica los comandos y la presentación con el controlador. |
 
 ### Flujo de un reporte
 
 1. Se pulsa **Reporte de no aprobados** o **Reporte de calificaciones**.
 2. La ventana crea el comando correspondiente y lo asigna a `InvocadorComandos`.
 3. El invocador llama `ejecutar()`.
-4. El comando pide la operación al mediador.
-5. El mediador delega en `ControlEstudiante`, que filtra usando `Estudiante.getPromedio()` y la regla `>= 14.00`.
+4. El comando solicita la operación directamente a `ControlEstudiante`.
+5. `ControlEstudiante` filtra usando `Estudiante.getPromedio()` y la regla `>= 14.00`.
 6. El texto resultante aparece en un diálogo de solo lectura.
 
-**Para explicarlo:** el comando representa qué operación se pidió; el invocador la ejecuta; el mediador conduce la solicitud; el controlador la realiza con los datos.
+**Para explicarlo:** el comando representa qué operación se pidió; el invocador la ejecuta y el controlador la realiza con los datos.
 
 ## Patrón State
 
 `Estudiante` es el contexto porque conserva un `EstadoEstudiante` y delega la actualización en él. `EstadoActivo` acepta cambios de apellidos, nombres, email y notas; al cambiar una nota, el modelo vuelve a calcular promedio y resultado. `EstadoInactivo` rechaza la actualización. `ControlEstudiante.cambiarEstado` selecciona el estado concreto.
 
-**Flujo:** `VentanaCrudEstudiantes` → `MediadorCrudEstudiantes` → `ControlEstudiante` → `Estudiante.actualizar(...)` → `EstadoActivo` o `EstadoInactivo`.
+**Flujo:** `VentanaCrudEstudiantes` → `ControlEstudiante` → `Estudiante.actualizar(...)` → `EstadoActivo` o `EstadoInactivo`.
 
 Command y State tienen trabajos distintos: Command empaqueta las acciones de carga y reporte; State define cómo se comporta una actualización según el estado actual del estudiante.
 
-## Otros patrones conservados
+## Organización de la vista
 
-- **Mediator:** concentra la comunicación entre la interfaz, los comandos y el controlador.
-- **Iterator:** `ControlEstudiante` entrega un `IteradorEstudiante`; la ventana llena la tabla sin acceder directamente al mapa interno.
+La ventana consulta directamente al controlador, que entrega una lista de estudiantes para llenar la tabla.
 
 ## Clases principales
 
 - `modelo/Estudiante`: almacena el ID, apellidos, nombres, email y tres notas; calcula el promedio a dos decimales y deriva el resultado. También es el contexto de State.
 - `modelo/EstadoEstudiante`, `EstadoActivo` y `EstadoInactivo`: definen las reglas de actualización según el estado.
 - `logica/ControlEstudiante`: valida los campos, hace único el ID sin distinguir mayúsculas, carga ejemplos y genera reportes.
-- `logica/MediadorCrud` y `MediadorCrudEstudiantes`: exponen y delegan las operaciones.
 - `logica/comando/Comando`, `InvocadorComandos` y los tres comandos concretos: estructuran las solicitudes del patrón Command.
 - `presentacion/VentanaCrudEstudiantes`: presenta los campos, calcula el promedio en vivo, permite las operaciones CRUD y muestra los reportes.
-- `logica/Iterador` y `IteradorEstudiante`: permiten recorrer los registros para mostrarlos en la tabla.
 
 ## Validaciones
 

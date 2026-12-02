@@ -1,10 +1,10 @@
 package ec.edu.espe.analisis.crudestudiantes.logica;
 
 /**
- * PATRÓN MEDIATOR: contrato por el que la presentación solicita operaciones
+ * PATRÓN MODERATOR: contrato por el que la presentación solicita operaciones
  * del CRUD sin invocar directamente el controlador.
  */
-public interface MediadorCrud {
+public interface ModeradorCrud {
     String agregarEstudiante(String id, String apellidos, String nombres, String email,
                              double notaP1, double notaP2, double notaP3);
 

@@ -1,53 +1,27 @@
 @startuml
-title Iterator en el registro de notas
+title Iterator - recorrido de estudiantes
 left to right direction
-skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 
-package "Presentación" {
-  class VentanaCrudEstudiantes {
-    -refrescarTabla(): void
-  }
+class VentanaCrudEstudiantes <<Cliente>>
+class ControlEstudiante <<Coleccion>> {
+  +crearIterador(): Iterador
 }
-
-package "Lógica" {
-  interface MediadorCrud {
-    +crearIterador(): Iterador
-  }
-  class MediadorCrudEstudiantes
-  class ControlEstudiante {
-    -estudiantes: Map<String, Estudiante>
-    +crearIterador(): Iterador
-  }
-  interface Iterador {
-    +haySiguiente(): boolean
-    +siguiente(): Estudiante
-  }
-  class IteradorEstudiante {
-    -estudiantes: List<Estudiante>
-    -posicion: int
-  }
+interface Iterador {
+  +haySiguiente(): boolean
+  +siguiente(): Estudiante
 }
-
-package "Modelo" {
-  class Estudiante {
-    -id: String
-    -apellidos: String
-    -nombres: String
-    -email: String
-    -notaP1: double
-    -notaP2: double
-    -notaP3: double
-    -promedio: BigDecimal
-    -resultado: String
-  }
+class IteradorEstudiante <<Iterador concreto>> {
+  -estudiantes: List<Estudiante>
+  -posicion: int
+  +haySiguiente(): boolean
+  +siguiente(): Estudiante
 }
+class Estudiante <<Elemento>>
 
-VentanaCrudEstudiantes ..> MediadorCrud : solicita iterador
-MediadorCrudEstudiantes ..|> MediadorCrud
-MediadorCrudEstudiantes --> ControlEstudiante : delega
+VentanaCrudEstudiantes ..> Iterador : recorre
 ControlEstudiante ..> IteradorEstudiante : crea
 IteradorEstudiante ..|> Iterador
-IteradorEstudiante --> Estudiante : entrega uno a uno
+IteradorEstudiante --> "0..*" Estudiante : recorre
 @enduml

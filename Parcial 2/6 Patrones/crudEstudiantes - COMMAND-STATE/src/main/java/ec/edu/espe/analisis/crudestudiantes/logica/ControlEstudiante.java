@@ -163,10 +163,7 @@ public class ControlEstudiante {
                 + " (ID " + estudiante.getId() + ").";
     }
 
-    /** ITERATOR mantiene la colección interna oculta de la presentación. */
-    public Iterador crearIterador() {
-        return new IteradorEstudiante(estudiantes.values());
-    }
+    public List<Estudiante> listarEstudiantes() { return List.copyOf(estudiantes.values()); }
 
     private boolean validarDatos(String id, String apellidos, String nombres, String email,
             BigDecimal notaP1, BigDecimal notaP2, BigDecimal notaP3) {

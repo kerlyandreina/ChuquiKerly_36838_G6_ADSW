@@ -1,46 +1,25 @@
 @startuml
-title Command integrado en el CRUD de estudiantes
+title Command - acciones y reportes
 left to right direction
-skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-skinparam defaultFontName Arial
 
-package "Presentacion" {
-  class VentanaCrudEstudiantes <<Cliente>> {
-    -InvocadorComandos invocador
-    +cargarDatosEjemplo(): void
-    +mostrarReporteReprobados(): void
-    +mostrarReporteGeneral(): void
-  }
+class VentanaCrudEstudiantes <<Cliente>>
+class InvocadorComandos <<Invocador>> {
+  -comando: Comando
+  +establecerComando(comando: Comando): void
+  +ejecutarComando(): String
 }
-
-package "Comandos" {
-  interface Comando <<Command>> {
-    +ejecutar(): String
-  }
-  class InvocadorComandos <<Invoker>> {
-    -Comando comando
-    +establecerComando(comando: Comando): void
-    +ejecutarComando(): String
-  }
-  class ComandoCargarEjemplos <<Concrete Command>>
-  class ComandoReporteReprobados <<Concrete Command>>
-  class ComandoReporteCalificaciones <<Concrete Command>>
+interface Comando {
+  +ejecutar(): String
 }
-
-package "Logica" {
-  interface MediadorCrud <<Mediator>> {
-    +cargarEstudiantesEjemplo(): String
-    +generarReporteReprobados(): String
-    +generarReporteCalificaciones(): String
-  }
-  class MediadorCrudEstudiantes
-  class ControlEstudiante <<Receiver>> {
-    +cargarEstudiantesEjemplo(): String
-    +generarReporteReprobados(): String
-    +generarReporteCalificaciones(): String
-  }
+class ComandoCargarEjemplos <<Comando concreto>>
+class ComandoReporteReprobados <<Comando concreto>>
+class ComandoReporteCalificaciones <<Comando concreto>>
+class ControlEstudiante <<Receptor>> {
+  +cargarEstudiantesEjemplo(): String
+  +generarReporteReprobados(): String
+  +generarReporteCalificaciones(): String
 }
 
 VentanaCrudEstudiantes --> InvocadorComandos : asigna y ejecuta
@@ -51,9 +30,7 @@ InvocadorComandos --> Comando : ejecuta
 ComandoCargarEjemplos ..|> Comando
 ComandoReporteReprobados ..|> Comando
 ComandoReporteCalificaciones ..|> Comando
-ComandoCargarEjemplos --> MediadorCrud
-ComandoReporteReprobados --> MediadorCrud
-ComandoReporteCalificaciones --> MediadorCrud
-MediadorCrudEstudiantes ..|> MediadorCrud
-MediadorCrudEstudiantes --> ControlEstudiante : delega
+ComandoCargarEjemplos --> ControlEstudiante : solicita carga
+ComandoReporteReprobados --> ControlEstudiante : solicita reporte
+ComandoReporteCalificaciones --> ControlEstudiante : solicita reporte
 @enduml

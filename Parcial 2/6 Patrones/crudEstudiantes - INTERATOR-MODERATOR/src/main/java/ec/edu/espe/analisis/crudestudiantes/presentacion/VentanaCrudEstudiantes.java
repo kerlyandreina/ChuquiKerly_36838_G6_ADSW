@@ -22,10 +22,10 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
 import ec.edu.espe.analisis.crudestudiantes.logica.Iterador;
-import ec.edu.espe.analisis.crudestudiantes.logica.MediadorCrud;
+import ec.edu.espe.analisis.crudestudiantes.logica.ModeradorCrud;
 import ec.edu.espe.analisis.crudestudiantes.modelo.Estudiante;
 
-/** Ventana Swing para operar el CRUD de estudiantes mediante el Mediator. */
+/** Ventana Swing para operar el CRUD de estudiantes mediante el Moderator. */
 public final class VentanaCrudEstudiantes extends JFrame {
     private static final Color AZUL = new Color(35, 77, 130);
     private static final Color FONDO = new Color(244, 247, 251);
@@ -37,7 +37,7 @@ public final class VentanaCrudEstudiantes extends JFrame {
         {"L00384608", "Ruiz", "Camila", "camila.ruiz@espe.edu.ec", "18", "17", "19"}
     };
 
-    private final MediadorCrud mediador;
+    private final ModeradorCrud moderador;
     private final JTextField campoId = new JTextField("");
     private final JTextField campoApellidos = new JTextField();
     private final JTextField campoNombres = new JTextField();
@@ -61,9 +61,9 @@ public final class VentanaCrudEstudiantes extends JFrame {
     private boolean ejemplosCargados;
     private String filtroResultado = "TODOS";
 
-    public VentanaCrudEstudiantes(MediadorCrud mediador) {
+    public VentanaCrudEstudiantes(ModeradorCrud moderador) {
         super("crudEstudiantes Interator-Moderator");
-        this.mediador = mediador;
+        this.moderador = moderador;
         configurarVentana();
         construirInterfaz();
         conectarEventos();
@@ -309,20 +309,20 @@ public final class VentanaCrudEstudiantes extends JFrame {
     private void registrarEstudiante() {
         DatosFormulario datos = leerDatosFormulario();
         if (datos == null) return;
-        String resultado = mediador.agregarEstudiante(datos.id, datos.apellidos, datos.nombres,
+        String resultado = moderador.agregarEstudiante(datos.id, datos.apellidos, datos.nombres,
                 datos.email, datos.notaP1, datos.notaP2, datos.notaP3);
         mostrarResultado(resultado);
         if (resultado.startsWith("Agregado")) {
             refrescarTabla();
             limpiarFormulario();
-            campoId.setText(mediador.generarSiguienteId());
+            campoId.setText(moderador.generarSiguienteId());
         }
     }
 
     private void actualizarEstudiante() {
         DatosFormulario datos = leerDatosFormulario();
         if (datos == null) return;
-        String resultado = mediador.actualizarEstudiante(datos.id, datos.apellidos, datos.nombres,
+        String resultado = moderador.actualizarEstudiante(datos.id, datos.apellidos, datos.nombres,
                 datos.email, datos.notaP1, datos.notaP2, datos.notaP3);
         mostrarResultado(resultado);
         if (resultado.startsWith("Actualizado")) {
@@ -341,7 +341,7 @@ public final class VentanaCrudEstudiantes extends JFrame {
                 "Confirmar eliminación", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
         if (respuesta != JOptionPane.YES_OPTION) return;
 
-        String resultado = mediador.eliminarEstudiante(id);
+        String resultado = moderador.eliminarEstudiante(id);
         mostrarResultado(resultado);
         if (resultado.startsWith("Eliminado")) {
             refrescarTabla();
@@ -352,7 +352,7 @@ public final class VentanaCrudEstudiantes extends JFrame {
     private void cargarDatosEjemplo() {
         int agregados = 0;
         for (String[] estudiante : DATOS_DEMO) {
-            String resultado = mediador.agregarEstudiante(estudiante[0], estudiante[1], estudiante[2],
+            String resultado = moderador.agregarEstudiante(estudiante[0], estudiante[1], estudiante[2],
                     estudiante[3], Double.parseDouble(estudiante[4]), Double.parseDouble(estudiante[5]),
                     Double.parseDouble(estudiante[6]));
             if (resultado.startsWith("Agregado")) agregados++;
@@ -367,7 +367,7 @@ public final class VentanaCrudEstudiantes extends JFrame {
     private void refrescarTabla() {
         modeloTabla.setRowCount(0);
         int mostrados = 0;
-        Iterador iterador = mediador.crearIterador();
+        Iterador iterador = moderador.crearIterador();
         while (iterador.haySiguiente()) {
             Estudiante estudiante = iterador.siguiente();
             if (!"TODOS".equals(filtroResultado)
@@ -434,7 +434,7 @@ public final class VentanaCrudEstudiantes extends JFrame {
     }
 
     private void limpiarFormulario() {
-        campoId.setText(mediador.generarSiguienteId());
+        campoId.setText(moderador.generarSiguienteId());
         campoApellidos.setText("");
         campoNombres.setText("");
         campoEmail.setText("");

@@ -2,7 +2,7 @@
 
 ## 1. Introducción
 
-El proyecto implementa una aplicación de escritorio Java Swing para registrar y gestionar estudiantes y sus calificaciones. La solución separa la interfaz gráfica, las reglas de negocio y el modelo de datos, y aplica los patrones **Mediator** e **Iterator**.
+El proyecto implementa una aplicación de escritorio Java Swing para registrar y gestionar estudiantes y sus calificaciones. La solución separa la interfaz gráfica, las reglas de negocio y el modelo de datos, y aplica los patrones **Moderator** e **Iterator**.
 
 Los registros se mantienen en memoria mediante un `LinkedHashMap`, por lo que se conservan durante la ejecución de la aplicación y se pierden al cerrarla.
 
@@ -11,7 +11,7 @@ Los registros se mantienen en memoria mediante un `LinkedHashMap`, por lo que se
 La arquitectura se organiza en tres paquetes principales:
 
 - `presentacion`: contiene `VentanaCrudEstudiantes` y `Main`; administra la interfaz Swing y los eventos.
-- `logica`: contiene el controlador CRUD, el mediador y el iterador.
+- `logica`: contiene el controlador CRUD, el moderador y el iterador.
 - `modelo`: contiene la entidad `Estudiante` y el cálculo académico.
 
 ### 2.1 Responsabilidades
@@ -19,32 +19,32 @@ La arquitectura se organiza en tres paquetes principales:
 | Capa | Clase principal | Responsabilidad |
 |---|---|---|
 | Presentación | `VentanaCrudEstudiantes` | Capturar datos, mostrar mensajes y representar la colección en una tabla. |
-| Mediador | `MediadorCrudEstudiantes` | Centralizar la comunicación entre la vista y la lógica. |
+| Moderador | `ModeradorCrudEstudiantes` | Centralizar la comunicación entre la vista y la lógica. |
 | Lógica | `ControlEstudiante` | Ejecutar operaciones CRUD y validar datos. |
 | Modelo | `Estudiante` | Representar los datos y recalcular promedio y resultado. |
 | Recorrido | `IteradorEstudiante` | Recorrer una instantánea de los estudiantes registrados. |
 
-## 3. Patrón Mediator
+## 3. Patrón Moderator
 
 ### 3.1 Propósito
 
-Mediator reduce las dependencias directas entre los componentes colaboradores. En este proyecto, la ventana no utiliza ni conoce la colección interna administrada por `ControlEstudiante`; únicamente utiliza el contrato `MediadorCrud`.
+Moderator reduce las dependencias directas entre los componentes colaboradores. En este proyecto, la ventana no utiliza ni conoce la colección interna administrada por `ControlEstudiante`; únicamente utiliza el contrato `ModeradorCrud`.
 
 ### 3.2 Elementos
 
-- **Mediator:** `MediadorCrud`.
-- **Concrete Mediator:** `MediadorCrudEstudiantes`.
+- **Moderator:** `ModeradorCrud`.
+- **Concrete Moderator:** `ModeradorCrudEstudiantes`.
 - **Colleague:** `VentanaCrudEstudiantes`.
 - **Receptor de operaciones:** `ControlEstudiante`.
 
 ### 3.3 Implementación
 
-`VentanaCrudEstudiantes` recibe una instancia de `MediadorCrud` en su constructor. Las acciones registrar, actualizar y eliminar llaman a métodos del mediador. `MediadorCrudEstudiantes` delega cada solicitud al objeto `ControlEstudiante`:
+`VentanaCrudEstudiantes` recibe una instancia de `ModeradorCrud` en su constructor. Las acciones registrar, actualizar y eliminar llaman a métodos del moderador. `ModeradorCrudEstudiantes` delega cada solicitud al objeto `ControlEstudiante`:
 
 ```text
 VentanaCrudEstudiantes
-        -> MediadorCrud
-        -> MediadorCrudEstudiantes
+        -> ModeradorCrud
+        -> ModeradorCrudEstudiantes
         -> ControlEstudiante
         -> Estudiante / LinkedHashMap
 ```
@@ -80,7 +80,7 @@ La vista utiliza:
 - `siguiente()` para obtener el estudiante actual y avanzar.
 
 ```java
-Iterador iterador = mediador.crearIterador();
+Iterador iterador = moderador.crearIterador();
 while (iterador.haySiguiente()) {
     Estudiante estudiante = iterador.siguiente();
     // Agregar estudiante como fila de la tabla
@@ -145,8 +145,8 @@ Los errores son específicos, por ejemplo:
 
 1. El usuario introduce los datos en `VentanaCrudEstudiantes`.
 2. La vista convierte las notas a valores decimales.
-3. La vista invoca `MediadorCrud.agregarEstudiante(...)`.
-4. `MediadorCrudEstudiantes` delega la operación a `ControlEstudiante`.
+3. La vista invoca `ModeradorCrud.agregarEstudiante(...)`.
+4. `ModeradorCrudEstudiantes` delega la operación a `ControlEstudiante`.
 5. `ControlEstudiante` valida los datos y verifica que el ID no exista.
 6. Se crea `Estudiante`, que calcula promedio y resultado.
 7. El estudiante se inserta en `LinkedHashMap`.
@@ -166,7 +166,7 @@ Limitación:
 
 - Todos los registros se pierden al cerrar la aplicación.
 
-Una futura incorporación de persistencia podría mantener el Mediator y el Iterator, sustituyendo o ampliando `ControlEstudiante` con una capa de repositorio sin modificar los componentes de presentación.
+Una futura incorporación de persistencia podría mantener el Moderator y el Iterator, sustituyendo o ampliando `ControlEstudiante` con una capa de repositorio sin modificar los componentes de presentación.
 
 ## 9. Interfaz gráfica
 
@@ -179,17 +179,17 @@ Una futura incorporación de persistencia podría mantener el Mediator y el Iter
 - Tabla seleccionable que carga los datos en el formulario.
 - Mensajes visuales de éxito y error.
 
-La interfaz no ejecuta reglas académicas ni accede al mapa; delega las operaciones al mediador.
+La interfaz no ejecuta reglas académicas ni accede al mapa; delega las operaciones al moderador.
 
 ## 10. Exclusión del patrón State
 
-El proyecto actual no incluye State. Los archivos y diagramas relacionados con `EstadoActivo`, `EstadoInactivo` y `EstadoEstudiante` fueron eliminados o reemplazados para que el diseño incluya exclusivamente los patrones solicitados: **Mediator** e **Iterator**.
+El proyecto actual no incluye State. Los archivos y diagramas relacionados con `EstadoActivo`, `EstadoInactivo` y `EstadoEstudiante` fueron eliminados o reemplazados para que el diseño incluya exclusivamente los patrones solicitados: **Moderator** e **Iterator**.
 
 ## 11. Conclusión
 
 La solución aplica una separación clara de responsabilidades:
 
-- **Mediator** centraliza la comunicación CRUD entre la vista y la lógica.
+- **Moderator** centraliza la comunicación CRUD entre la vista y la lógica.
 - **Iterator** permite recorrer los registros sin exponer el mapa interno.
 - **Modelo** calcula automáticamente los resultados académicos.
 - **Controlador** administra los datos y aplica las validaciones.

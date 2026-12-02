@@ -1,47 +1,33 @@
 @startuml
-title Strategy integrado en el CRUD de estudiantes
+title Strategy - seleccion de reportes
 left to right direction
-skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam classAttributeIconSize 0
-skinparam defaultFontName Arial
 
-package "Logica" {
-  interface EstrategiaReporte {
-    +incluir(estudiante: Estudiante): boolean
-  }
-  class ReporteAprobados {
-    +incluir(estudiante: Estudiante): boolean
-  }
-  class ReporteNoAprobados {
-    +incluir(estudiante: Estudiante): boolean
-  }
-  class ControlEstudiante {
-    +reporte(estrategia: EstrategiaReporte): List<Estudiante>
-  }
+class VentanaCrudEstudiantes <<Cliente>>
+class ControlEstudiante <<Contexto>> {
+  +reporte(estrategia: EstrategiaReporte): List<Estudiante>
 }
-package "Presentacion" {
-  class VentanaCrudEstudiantes {
-    -mostrarReporte(titulo: String, estrategia: EstrategiaReporte): void
-  }
+interface EstrategiaReporte {
+  +incluir(estudiante: Estudiante): boolean
 }
-package "Modelo" {
-  class Estudiante {
-    +getPromedio(): BigDecimal
-    +getResultado(): String
-  }
+class ReporteAprobados <<Estrategia concreta>> {
+  +incluir(estudiante: Estudiante): boolean
 }
-ReporteAprobados ..|> EstrategiaReporte
-ReporteNoAprobados ..|> EstrategiaReporte
+class ReporteNoAprobados <<Estrategia concreta>> {
+  +incluir(estudiante: Estudiante): boolean
+}
+class Estudiante {
+  +getResultado(): String
+}
+
 VentanaCrudEstudiantes ..> ReporteAprobados : selecciona
 VentanaCrudEstudiantes ..> ReporteNoAprobados : selecciona
 VentanaCrudEstudiantes --> ControlEstudiante : solicita reporte
-ControlEstudiante ..> EstrategiaReporte : aplica incluir()
-EstrategiaReporte ..> Estudiante
+ControlEstudiante ..> EstrategiaReporte : aplica criterio recibido
+ReporteAprobados ..|> EstrategiaReporte
+ReporteNoAprobados ..|> EstrategiaReporte
+EstrategiaReporte ..> Estudiante : recibe
 ReporteAprobados ..> Estudiante : consulta resultado
 ReporteNoAprobados ..> Estudiante : consulta resultado
-note bottom of ControlEstudiante
-  Recibe la estrategia como parametro;
-  no la conserva como atributo.
-end note
 @enduml

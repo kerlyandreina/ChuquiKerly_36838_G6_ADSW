@@ -1,7 +1,6 @@
 package ec.edu.espe.analisis.crudestudiantes.presentacion;
+import ec.edu.espe.analisis.crudestudiantes.logica.ControlEstudiante;
 
-import ec.edu.espe.analisis.crudestudiantes.logica.Iterador;
-import ec.edu.espe.analisis.crudestudiantes.logica.MediadorCrud;
 import ec.edu.espe.analisis.crudestudiantes.logica.comando.Comando;
 import ec.edu.espe.analisis.crudestudiantes.logica.comando.ComandoCargarEjemplos;
 import ec.edu.espe.analisis.crudestudiantes.logica.comando.ComandoReporteCalificaciones;
@@ -45,7 +44,7 @@ public final class VentanaCrudEstudiantes extends JFrame {
     private static final Color SECUNDARIO = new Color(101, 116, 137);
     private static final Pattern ID_ALFANUMERICO = Pattern.compile("[A-Za-z0-9]+");
 
-    private final MediadorCrud mediador;
+    private final ControlEstudiante control;
     private final InvocadorComandos invocador = new InvocadorComandos();
     private final JTextField campoId = new JTextField();
     private final JTextField campoApellidos = new JTextField();
@@ -75,9 +74,9 @@ public final class VentanaCrudEstudiantes extends JFrame {
             "Reporte de calificaciones", new Color(232, 245, 239), new Color(38, 112, 82));
     private boolean ejemplosCargados;
 
-    public VentanaCrudEstudiantes(MediadorCrud mediador) {
+    public VentanaCrudEstudiantes(ControlEstudiante control) {
         super("Gestión de estudiantes");
-        this.mediador = mediador;
+        this.control = control;
         configurarVentana();
         configurarCamposCalculados();
         construirInterfaz();
@@ -375,7 +374,7 @@ public final class VentanaCrudEstudiantes extends JFrame {
         if (id == null || notas == null) {
             return;
         }
-        String resultado = mediador.agregarEstudiante(id, campoApellidos.getText(), campoNombres.getText(),
+        String resultado = control.agregarEstudiante(id, campoApellidos.getText(), campoNombres.getText(),
                 campoEmail.getText(), notas[0], notas[1], notas[2]);
         mostrarResultado(resultado);
         if (resultado.startsWith("Agregado")) {
@@ -390,7 +389,7 @@ public final class VentanaCrudEstudiantes extends JFrame {
         if (id == null || notas == null) {
             return;
         }
-        String resultado = mediador.actualizarEstudiante(id, campoApellidos.getText(), campoNombres.getText(),
+        String resultado = control.actualizarEstudiante(id, campoApellidos.getText(), campoNombres.getText(),
                 campoEmail.getText(), notas[0], notas[1], notas[2]);
         mostrarResultado(resultado);
         if (resultado.startsWith("Actualizado")) {
@@ -409,7 +408,7 @@ public final class VentanaCrudEstudiantes extends JFrame {
         if (respuesta != JOptionPane.YES_OPTION) {
             return;
         }
-        String resultado = mediador.eliminarEstudiante(id);
+        String resultado = control.eliminarEstudiante(id);
         mostrarResultado(resultado);
         if (resultado.startsWith("Eliminado")) {
             refrescarTabla();
@@ -423,7 +422,7 @@ public final class VentanaCrudEstudiantes extends JFrame {
             return;
         }
         int opcion = "Activo".equals(estadoDestino.getSelectedItem()) ? 1 : 2;
-        String resultado = mediador.cambiarEstado(id, opcion);
+        String resultado = control.cambiarEstado(id, opcion);
         mostrarResultado(resultado);
         if (resultado.startsWith("Estado actualizado")) {
             refrescarTabla();
@@ -431,7 +430,7 @@ public final class VentanaCrudEstudiantes extends JFrame {
     }
 
     private void cargarDatosEjemplo() {
-        String resultado = ejecutarComando(new ComandoCargarEjemplos(mediador));
+        String resultado = ejecutarComando(new ComandoCargarEjemplos(control));
         ejemplosCargados = true;
         botonEjemplos.setEnabled(false);
         refrescarTabla();
@@ -439,13 +438,13 @@ public final class VentanaCrudEstudiantes extends JFrame {
     }
 
     private void mostrarReporteReprobados() {
-        String reporte = ejecutarComando(new ComandoReporteReprobados(mediador));
+        String reporte = ejecutarComando(new ComandoReporteReprobados(control));
         mostrarReporte("Reporte de estudiantes no aprobados", reporte);
         mostrarResultado("Reporte de no aprobados generado.");
     }
 
     private void mostrarReporteGeneral() {
-        String reporte = ejecutarComando(new ComandoReporteCalificaciones(mediador));
+        String reporte = ejecutarComando(new ComandoReporteCalificaciones(control));
         mostrarReporte("Reporte general de calificaciones", reporte);
         mostrarResultado("Reporte general generado.");
     }
@@ -469,10 +468,8 @@ public final class VentanaCrudEstudiantes extends JFrame {
 
     private void refrescarTabla() {
         modeloTabla.setRowCount(0);
-        // ITERATOR permite llenar la vista sin exponer el mapa del controlador.
-        Iterador iterador = mediador.crearIterador();
-        while (iterador.haySiguiente()) {
-            Estudiante estudiante = iterador.siguiente();
+
+        for (Estudiante estudiante : control.listarEstudiantes()) {
             modeloTabla.addRow(new Object[]{estudiante.getId(), estudiante.getApellidos(),
                 estudiante.getNombres(), estudiante.getEmail(), formatear(estudiante.getNotaP1()),
                 formatear(estudiante.getNotaP2()), formatear(estudiante.getNotaP3()),

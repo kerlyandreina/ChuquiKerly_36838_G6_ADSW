@@ -2,11 +2,11 @@ package ec.edu.espe.analisis.crudestudiantes.logica;
 
 import java.util.Objects;
 
-/** Mediator concreto: delega las solicitudes de la vista al controlador. */
-public final class MediadorCrudEstudiantes implements MediadorCrud {
+/** Moderator concreto: delega las solicitudes de la vista al controlador. */
+public final class ModeradorCrudEstudiantes implements ModeradorCrud {
     private final ControlEstudiante control;
 
-    public MediadorCrudEstudiantes(ControlEstudiante control) {
+    public ModeradorCrudEstudiantes(ControlEstudiante control) {
         this.control = Objects.requireNonNull(control, "El control no puede ser nulo.");
     }
 

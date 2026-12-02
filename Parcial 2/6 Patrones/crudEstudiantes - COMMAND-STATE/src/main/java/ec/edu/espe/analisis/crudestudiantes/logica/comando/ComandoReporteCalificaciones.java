@@ -1,18 +1,18 @@
 package ec.edu.espe.analisis.crudestudiantes.logica.comando;
+import ec.edu.espe.analisis.crudestudiantes.logica.ControlEstudiante;
 
-import ec.edu.espe.analisis.crudestudiantes.logica.MediadorCrud;
 import java.util.Objects;
 
 /** PATRÓN COMMAND: encapsula la solicitud de clasificar a todo el grupo. */
 public final class ComandoReporteCalificaciones implements Comando {
-    private final MediadorCrud mediador;
+    private final ControlEstudiante control;
 
-    public ComandoReporteCalificaciones(MediadorCrud mediador) {
-        this.mediador = Objects.requireNonNull(mediador);
+    public ComandoReporteCalificaciones(ControlEstudiante control) {
+        this.control = Objects.requireNonNull(control);
     }
 
     @Override
     public String ejecutar() {
-        return mediador.generarReporteCalificaciones();
+        return control.generarReporteCalificaciones();
     }
 }
