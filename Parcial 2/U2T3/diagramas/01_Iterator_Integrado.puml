@@ -1,0 +1,27 @@
+@startuml
+title Iterator - recorrido de estudiantes
+left to right direction
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class VentanaCrudEstudiantes <<Cliente>>
+class ControlEstudiante <<Coleccion>> {
+  +crearIterador(): Iterador
+}
+interface Iterador {
+  +haySiguiente(): boolean
+  +siguiente(): Estudiante
+}
+class IteradorEstudiante <<Iterador concreto>> {
+  -estudiantes: List<Estudiante>
+  -posicion: int
+  +haySiguiente(): boolean
+  +siguiente(): Estudiante
+}
+class Estudiante <<Elemento>>
+
+VentanaCrudEstudiantes ..> Iterador : recorre
+ControlEstudiante ..> IteradorEstudiante : crea
+IteradorEstudiante ..|> Iterador
+IteradorEstudiante --> "0..*" Estudiante : recorre
+@enduml

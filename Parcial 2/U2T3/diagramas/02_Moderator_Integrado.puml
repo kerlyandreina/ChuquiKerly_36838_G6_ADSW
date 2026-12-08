@@ -1,0 +1,24 @@
+@startuml
+title Moderator - solicitudes del CRUD
+left to right direction
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class VentanaCrudEstudiantes <<Cliente>>
+interface ModeradorCrud {
+  +agregarEstudiante(...): String
+  +actualizarEstudiante(...): String
+  +eliminarEstudiante(id: String): String
+}
+class ModeradorCrudEstudiantes <<Moderator>> {
+  -control: ControlEstudiante
+  +agregarEstudiante(...): String
+  +actualizarEstudiante(...): String
+  +eliminarEstudiante(id: String): String
+}
+class ControlEstudiante <<Controlador>>
+
+VentanaCrudEstudiantes --> ModeradorCrud : solicita operaciones
+ModeradorCrudEstudiantes ..|> ModeradorCrud
+ModeradorCrudEstudiantes --> ControlEstudiante : delega operaciones
+@enduml

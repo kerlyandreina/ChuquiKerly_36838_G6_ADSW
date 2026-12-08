@@ -1,0 +1,35 @@
+@startuml
+title State - estado del estudiante
+left to right direction
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class ControlEstudiante <<Cliente>> {
+  +cambiarEstado(id: String, opcion: int): String
+}
+class Estudiante <<Contexto>> {
+  -estado: EstadoEstudiante
+  +actualizar(...): String
+  +cambiarEstado(estado: EstadoEstudiante): void
+  +nombreEstado(): String
+}
+interface EstadoEstudiante {
+  +actualizar(...): String
+  +nombre(): String
+}
+class EstadoActivo <<Estado concreto>> {
+  +actualizar(...): String
+  +nombre(): String
+}
+class EstadoInactivo <<Estado concreto>> {
+  +actualizar(...): String
+  +nombre(): String
+}
+
+ControlEstudiante --> Estudiante : cambia estado
+ControlEstudiante ..> EstadoActivo : selecciona
+ControlEstudiante ..> EstadoInactivo : selecciona
+Estudiante o--> EstadoEstudiante : delega actualizacion
+EstadoActivo ..|> EstadoEstudiante
+EstadoInactivo ..|> EstadoEstudiante
+@enduml
