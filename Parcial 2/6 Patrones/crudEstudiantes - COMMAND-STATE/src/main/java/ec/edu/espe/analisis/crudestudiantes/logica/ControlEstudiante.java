@@ -163,7 +163,10 @@ public class ControlEstudiante {
                 + " (ID " + estudiante.getId() + ").";
     }
 
-    public List<Estudiante> listarEstudiantes() { return List.copyOf(estudiantes.values()); }
+    /** Devuelve una instantánea para que la presentación refresque la tabla. */
+    public List<Estudiante> listarEstudiantes() {
+        return List.copyOf(estudiantes.values());
+    }
 
     private boolean validarDatos(String id, String apellidos, String nombres, String email,
             BigDecimal notaP1, BigDecimal notaP2, BigDecimal notaP3) {

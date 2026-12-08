@@ -1,0 +1,131 @@
+@startuml
+title CRUD de estudiantes: diagrama integrado de seis patrones
+top to bottom direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageBorderColor #607D8B
+skinparam packageFontStyle bold
+skinparam ArrowColor #38546D
+hide empty members
+
+package "Variante 1: Iterator + Mediator" as IM {
+  interface "MediadorCrud" as IM_Mediador {
+    +agregarEstudiante(...): String
+    +actualizarEstudiante(...): String
+    +eliminarEstudiante(id): String
+    +crearIterador(): Iterador
+  }
+  class "MediadorCrudEstudiantes" as IM_MediadorConcreto
+  class "VentanaCrudEstudiantes" as IM_Ventana
+  class "ControlEstudiante" as IM_Control {
+    +crearIterador(): Iterador
+  }
+  interface "Iterador" as IM_Iterador {
+    +haySiguiente(): boolean
+    +siguiente(): Estudiante
+  }
+  class "IteradorEstudiante" as IM_IteradorConcreto
+  class "Estudiante" as IM_Estudiante
+
+  IM_Mediador <|.. IM_MediadorConcreto
+  IM_MediadorConcreto --> IM_Control : delega operaciones
+  IM_Ventana ..> IM_Mediador : solicita CRUD y recorrido
+  IM_Control ..> IM_IteradorConcreto : crea
+  IM_Iterador <|.. IM_IteradorConcreto
+  IM_IteradorConcreto ..> IM_Estudiante : entrega elementos
+}
+
+package "Variante 2: Observer + Strategy" as OS {
+  interface "ObservadorEstudiantes" as OS_Observador {
+    +estudiantesActualizados(): void
+  }
+  class "ControlEstudiante" as OS_Control {
+    +suscribir(o): void
+    +desuscribir(o): void
+    +notificar(): void
+    +reporte(e): List<Estudiante>
+  }
+  class "VentanaCrudEstudiantes" as OS_Ventana
+  interface "EstrategiaReporte" as OS_Estrategia {
+    +incluir(e): boolean
+  }
+  class "ReporteAprobados" as OS_Aprobados
+  class "ReporteNoAprobados" as OS_NoAprobados
+  class "Estudiante" as OS_Estudiante
+
+  OS_Observador <|.. OS_Ventana
+  OS_Control "1" o--> "0..*" OS_Observador : notifica cambios
+  OS_Ventana ..> OS_Control : CRUD y reporte
+  OS_Estrategia <|.. OS_Aprobados
+  OS_Estrategia <|.. OS_NoAprobados
+  OS_Control ..> OS_Estrategia : filtra con
+  OS_Estrategia ..> OS_Estudiante : evalúa
+  OS_Ventana ..> OS_Aprobados : selecciona
+  OS_Ventana ..> OS_NoAprobados : selecciona
+}
+
+package "Variante 3: Command + State" as CS {
+  interface "MediadorCrud" as CS_Mediador
+  class "MediadorCrudEstudiantes" as CS_MediadorConcreto
+  class "VentanaCrudEstudiantes" as CS_Ventana
+  class "ControlEstudiante" as CS_Control
+  interface "Comando" as CS_Comando {
+    +ejecutar(): String
+  }
+  class "InvocadorComandos" as CS_Invocador {
+    +asignar(comando): void
+    +ejecutar(): String
+  }
+  class "ComandoCargarEjemplos" as CS_Cargar
+  class "ComandoReporteReprobados" as CS_Reprobados
+  class "ComandoReporteCalificaciones" as CS_Calificaciones
+  class "Estudiante" as CS_Estudiante
+  interface "EstadoEstudiante" as CS_Estado {
+    +actualizar(...): String
+    +nombre(): String
+  }
+  class "EstadoActivo" as CS_Activo
+  class "EstadoInactivo" as CS_Inactivo
+
+  CS_Mediador <|.. CS_MediadorConcreto
+  CS_MediadorConcreto --> CS_Control : delega
+  CS_Ventana ..> CS_Mediador : CRUD y cambio de estado
+  CS_Ventana ..> CS_Invocador : asigna y ejecuta
+  CS_Invocador o--> CS_Comando : conserva
+  CS_Comando <|.. CS_Cargar
+  CS_Comando <|.. CS_Reprobados
+  CS_Comando <|.. CS_Calificaciones
+  CS_Cargar ..> CS_Mediador : solicita carga
+  CS_Reprobados ..> CS_Mediador : solicita reporte
+  CS_Calificaciones ..> CS_Mediador : solicita reporte
+  CS_Estado <|.. CS_Activo
+  CS_Estado <|.. CS_Inactivo
+  CS_Estudiante *--> CS_Estado : delega actualizar
+  CS_Control ..> CS_Estudiante : instala estado
+}
+
+note bottom of CS_Comando
+  Command encapsula la carga de ejemplos
+  y los reportes. El CRUD diario sigue
+  pasando directamente por Mediator.
+end note
+
+note bottom of IM_IteradorConcreto
+  El iterador recorre una copia de la colección
+  para llenar la tabla sin exponer el mapa.
+end note
+
+note bottom of OS_Estrategia
+  ReporteAprobados incluye promedios >= 14;
+  ReporteNoAprobados incluye promedios < 14.
+end note
+
+legend bottom
+  Las tres cajas representan variantes separadas del CRUD.
+  Las clases con el mismo nombre pertenecen a carpetas distintas.
+  En la tercera variante, Mediator es soporte de integración
+  para los patrones principales Command y State.
+endlegend
+@enduml

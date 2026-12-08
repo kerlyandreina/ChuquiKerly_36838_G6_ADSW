@@ -1,6 +1,5 @@
 package ec.edu.espe.analisis.crudestudiantes.logica.comando;
 import ec.edu.espe.analisis.crudestudiantes.logica.ControlEstudiante;
-
 import java.util.Objects;
 
 /** PATRÓN COMMAND: encapsula la solicitud de clasificar a todo el grupo. */

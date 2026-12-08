@@ -1,0 +1,173 @@
+@startuml
+!pragma layout smetana
+title Patrones implementados en los tres programas CRUD
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam linetype ortho
+
+package "1. Command + State" {
+  package "Presentación" {
+    class "VentanaCrudEstudiantes" as CS_Ventana {
+      -control: ControlEstudiante
+      -invocador: InvocadorComandos
+      +cargarDatosEjemplo(): void
+      +mostrarReporteReprobados(): void
+      +mostrarReporteGeneral(): void
+      +refrescarTabla(): void
+    }
+  }
+  package "Comandos" {
+    interface "Comando" as CS_Comando {
+      +ejecutar(): String
+    }
+    class "InvocadorComandos" as CS_Invocador {
+      -comando: Comando
+      +establecerComando(comando: Comando): void
+      +ejecutarComando(): String
+    }
+    class "ComandoCargarEjemplos" as CS_Carga
+    class "ComandoReporteReprobados" as CS_NoAprobados
+    class "ComandoReporteCalificaciones" as CS_Reporte
+  }
+  package "Lógica y modelo" {
+    class "ControlEstudiante" as CS_Control <<Receiver>> {
+      +agregarEstudiante(...): String
+      +actualizarEstudiante(...): String
+      +eliminarEstudiante(id: String): String
+      +cambiarEstado(id: String, opcion: int): String
+      +listarEstudiantes(): List<Estudiante>
+      +cargarEstudiantesEjemplo(): String
+      +generarReporteReprobados(): String
+      +generarReporteCalificaciones(): String
+    }
+    class "Estudiante" as CS_Estudiante <<Contexto State>> {
+      -id: String
+      -promedio: BigDecimal
+      -resultado: String
+      -estado: EstadoEstudiante
+      +actualizar(...): String
+      +cambiarEstado(estado: EstadoEstudiante): void
+    }
+    interface "EstadoEstudiante" as CS_Estado {
+      +actualizar(estudiante: Estudiante, ...): String
+      +nombre(): String
+    }
+    class "EstadoActivo" as CS_Activo
+    class "EstadoInactivo" as CS_Inactivo
+  }
+
+  CS_Ventana ..> CS_Control : CRUD directo
+  CS_Ventana --> CS_Invocador : asigna y ejecuta
+  CS_Ventana ..> CS_Carga : crea
+  CS_Ventana ..> CS_NoAprobados : crea
+  CS_Ventana ..> CS_Reporte : crea
+  CS_Carga ..|> CS_Comando
+  CS_NoAprobados ..|> CS_Comando
+  CS_Reporte ..|> CS_Comando
+  CS_Invocador --> CS_Comando : ejecuta
+  CS_Carga --> CS_Control : receptor
+  CS_NoAprobados --> CS_Control : receptor
+  CS_Reporte --> CS_Control : receptor
+  CS_Control --> "0..*" CS_Estudiante : administra
+  CS_Estudiante o--> CS_Estado : estado actual
+  CS_Activo ..|> CS_Estado
+  CS_Inactivo ..|> CS_Estado
+}
+
+package "2. Iterator + Mediator" {
+  package "Presentación" {
+    class "VentanaCrudEstudiantes" as IM_Ventana {
+      +registrarEstudiante(): void
+      +refrescarTabla(): void
+    }
+  }
+  package "Lógica" {
+    interface "MediadorCrud" as IM_Mediador {
+      +agregarEstudiante(...): String
+      +actualizarEstudiante(...): String
+      +eliminarEstudiante(id: String): String
+      +crearIterador(): Iterador
+    }
+    class "MediadorCrudEstudiantes" as IM_MediadorConcreto {
+      -control: ControlEstudiante
+    }
+    class "ControlEstudiante" as IM_Control {
+      -estudiantes: Map<String, Estudiante>
+      +crearIterador(): Iterador
+    }
+    interface "Iterador" as IM_Iterador {
+      +haySiguiente(): boolean
+      +siguiente(): Estudiante
+    }
+    class "IteradorEstudiante" as IM_IteradorConcreto {
+      -estudiantes: List<Estudiante>
+      -posicion: int
+    }
+  }
+  package "Modelo" {
+    class "Estudiante" as IM_Estudiante {
+      -id: String
+      -promedio: BigDecimal
+      -resultado: String
+    }
+  }
+
+  IM_Ventana ..> IM_Mediador : solicita operaciones
+  IM_MediadorConcreto ..|> IM_Mediador
+  IM_MediadorConcreto --> IM_Control : delega
+  IM_Control ..> IM_IteradorConcreto : crea
+  IM_IteradorConcreto ..|> IM_Iterador
+  IM_IteradorConcreto --> IM_Estudiante : entrega uno a uno
+}
+
+package "3. Observer + Strategy" {
+  package "Presentación" {
+    class "VentanaCrudEstudiantes" as OS_Ventana {
+      +estudiantesActualizados(): void
+      -mostrarReporte(estrategia: EstrategiaReporte): void
+    }
+  }
+  package "Lógica" {
+    interface "ObservadorEstudiantes" as OS_Observador {
+      +estudiantesActualizados(): void
+    }
+    class "ControlEstudiante" as OS_Control {
+      -observadores: List<ObservadorEstudiantes>
+      +suscribir(observador: ObservadorEstudiantes): void
+      +desuscribir(observador: ObservadorEstudiantes): void
+      -notificar(): void
+      +reporte(estrategia: EstrategiaReporte): List<Estudiante>
+    }
+    interface "EstrategiaReporte" as OS_Estrategia {
+      +incluir(estudiante: Estudiante): boolean
+    }
+    class "ReporteAprobados" as OS_Aprobados {
+      +incluir(estudiante: Estudiante): boolean
+    }
+    class "ReporteNoAprobados" as OS_NoAprobados {
+      +incluir(estudiante: Estudiante): boolean
+    }
+  }
+  package "Modelo" {
+    class "Estudiante" as OS_Estudiante {
+      +getPromedio(): BigDecimal
+      +getResultado(): String
+    }
+  }
+
+  OS_Ventana ..|> OS_Observador
+  OS_Control o--> "0..*" OS_Observador : notifica
+  OS_Ventana --> OS_Control : se suscribe y consulta
+  OS_Control --> "0..*" OS_Estudiante : administra
+  OS_Aprobados ..|> OS_Estrategia
+  OS_NoAprobados ..|> OS_Estrategia
+  OS_Ventana ..> OS_Aprobados : selecciona
+  OS_Ventana ..> OS_NoAprobados : selecciona
+  OS_Ventana --> OS_Control : solicita reporte
+  OS_Control ..> OS_Estrategia : aplica incluir()
+  OS_Estrategia ..> OS_Estudiante
+}
+@enduml

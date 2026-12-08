@@ -1,6 +1,5 @@
 package ec.edu.espe.analisis.crudestudiantes.presentacion;
 import ec.edu.espe.analisis.crudestudiantes.logica.ControlEstudiante;
-
 import ec.edu.espe.analisis.crudestudiantes.logica.comando.Comando;
 import ec.edu.espe.analisis.crudestudiantes.logica.comando.ComandoCargarEjemplos;
 import ec.edu.espe.analisis.crudestudiantes.logica.comando.ComandoReporteCalificaciones;
@@ -17,6 +16,8 @@ import java.awt.GridLayout;
 import java.awt.Insets;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
+import java.util.Objects;
 import java.util.regex.Pattern;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -76,7 +77,7 @@ public final class VentanaCrudEstudiantes extends JFrame {
 
     public VentanaCrudEstudiantes(ControlEstudiante control) {
         super("Gestión de estudiantes");
-        this.control = control;
+        this.control = Objects.requireNonNull(control, "El control no puede ser nulo.");
         configurarVentana();
         configurarCamposCalculados();
         construirInterfaz();
@@ -468,8 +469,9 @@ public final class VentanaCrudEstudiantes extends JFrame {
 
     private void refrescarTabla() {
         modeloTabla.setRowCount(0);
-
-        for (Estudiante estudiante : control.listarEstudiantes()) {
+        List<Estudiante> registros = control.listarEstudiantes();
+        for (int indice = 0; indice < registros.size(); indice++) {
+            Estudiante estudiante = registros.get(indice);
             modeloTabla.addRow(new Object[]{estudiante.getId(), estudiante.getApellidos(),
                 estudiante.getNombres(), estudiante.getEmail(), formatear(estudiante.getNotaP1()),
                 formatear(estudiante.getNotaP2()), formatear(estudiante.getNotaP3()),
