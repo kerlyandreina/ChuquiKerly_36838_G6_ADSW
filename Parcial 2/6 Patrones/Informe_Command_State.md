@@ -45,7 +45,7 @@ Command representa una operación como un objeto que implementa `ejecutar()`. La
 | `ComandoReporteCalificaciones` | Concrete Command | Solicita la clasificación completa del grupo. |
 | `InvocadorComandos` | Invoker | Conserva y ejecuta el comando asignado. |
 | `VentanaCrudEstudiantes` | Cliente | Conecta los botones con comandos y presenta el resultado. |
-| `ControlEstudiante` | Receiver | Carga los datos, valida notas y produce los reportes. |
+| `ControlEstudiante` | Receiver | Atiende el CRUD, valida notas, produce reportes y recibe las solicitudes encapsuladas por los comandos. |
 
 ### Flujo de un reporte
 
@@ -56,7 +56,7 @@ Command representa una operación como un objeto que implementa `ejecutar()`. La
 5. `ControlEstudiante` filtra usando `Estudiante.getPromedio()` y la regla `>= 14.00`.
 6. El texto resultante aparece en un diálogo de solo lectura.
 
-**Para explicarlo:** el comando representa qué operación se pidió; el invocador la ejecuta y el controlador la realiza con los datos.
+**Para explicarlo:** el comando representa qué operación se pidió; el invocador la ejecuta y `ControlEstudiante` la realiza con los datos.
 
 ## Patrón State
 
@@ -66,16 +66,16 @@ Command representa una operación como un objeto que implementa `ejecutar()`. La
 
 Command y State tienen trabajos distintos: Command empaqueta las acciones de carga y reporte; State define cómo se comporta una actualización según el estado actual del estudiante.
 
-## Organización de la vista
+## Alcance de patrones
 
-La ventana consulta directamente al controlador, que entrega una lista de estudiantes para llenar la tabla.
+Este programa conserva únicamente **Command** y **State**. La ventana consulta directamente al controlador, que entrega una lista de estudiantes para llenar la tabla; no utiliza una implementación propia de Iterator ni una capa Mediator.
 
 ## Clases principales
 
 - `modelo/Estudiante`: almacena el ID, apellidos, nombres, email y tres notas; calcula el promedio a dos decimales y deriva el resultado. También es el contexto de State.
 - `modelo/EstadoEstudiante`, `EstadoActivo` y `EstadoInactivo`: definen las reglas de actualización según el estado.
 - `logica/ControlEstudiante`: valida los campos, hace único el ID sin distinguir mayúsculas, carga ejemplos y genera reportes.
-- `logica/comando/Comando`, `InvocadorComandos` y los tres comandos concretos: estructuran las solicitudes del patrón Command.
+- `logica/comando/Comando`, `InvocadorComandos` y los tres comandos concretos: estructuran las solicitudes del patrón Command y llaman al receptor `ControlEstudiante`.
 - `presentacion/VentanaCrudEstudiantes`: presenta los campos, calcula el promedio en vivo, permite las operaciones CRUD y muestra los reportes.
 
 ## Validaciones
